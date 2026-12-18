@@ -3,6 +3,7 @@ import { User } from 'lucide-react';
 import { homeContent } from '../data/content';
 import xkcdImg from '../assets/machine_learning.png';
 import francoisImg from '../assets/FrancoisPitie.jpg';
+import nilsImg from '../assets/NilsPeters.webp';
 
 export default function HomeTab() {
   return (
@@ -88,6 +89,8 @@ export default function HomeTab() {
                     <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center border border-gray-200 text-gray-400 overflow-hidden">
                       {person.name.includes('François') ? (
                         <img src={francoisImg} alt={person.name} className="w-full h-full object-cover" />
+                      ) : person.name.includes('Nils') ? (
+                        <img src={nilsImg} alt={person.name} className="w-full h-full object-cover" />
                       ) : (
                         <User size={26} />
                       )}

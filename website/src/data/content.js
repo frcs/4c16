@@ -13,9 +13,17 @@ export const homeContent = {
     people: [
       {
         name: "Asst. Prof. François Pitié",
-        role: "Module Coordinator",
+        role: "Module Coordinator & Course Creator",
+        description: "Lectures and course notes.",
         image: "./assets/FrancoisPitie.jpg",
         link: "https://www.tcd.ie/research/profiles/?profile=pitief"
+      },
+      {
+        name: "Asst. Prof. Nils Peters",
+        role: "Co-Module Coordinator",
+        description: "Labs coordination.",
+        image: "./assets/NilsPeters.webp",
+        link: "https://sigmedia.tv/team/nils-peters/"
       },
       {
         name: "Demonstrators",
