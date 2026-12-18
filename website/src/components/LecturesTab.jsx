@@ -55,7 +55,7 @@ export default function LecturesTab() {
               Recorded Lectures
             </div>
             <p className="mt-1.5 text-sm text-gray-600 leading-relaxed">
-              Archive of recorded lectures from previous years on YouTube.
+              Archive of recorded lectures from 2018 on YouTube. Current year recordings are available on the module's MS Teams channel.
             </p>
           </div>
           <div className="mt-4">
