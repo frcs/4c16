@@ -104,10 +104,10 @@ export default function LabSystemTab() {
           <div className="border-l-2 border-emerald-600 pl-3.5 sm:pl-4">
             <h3 className="font-semibold text-gray-900 text-sm sm:text-base flex items-center">
               <GitBranch size={16} className="mr-2 text-emerald-600" />
-              Course Code Repository: Forgejo on 4c16.dev
+              Course Repositories & Portal: Forgejo on 4c16.dev
             </h3>
             <p className="text-xs sm:text-sm text-gray-600 mt-1 leading-relaxed">
-              Your official coursework repository is hosted on our self-hosted <strong>Forgejo</strong> Git server at <a href={labSystemContent.platformUrl} target="_blank" rel="noopener noreferrer" className="text-tcd-blue font-medium hover:underline">4c16.dev</a>. Each student is provisioned a private repository (e.g. <code className="text-xs bg-slate-100 px-1 py-0.5 rounded font-mono border border-slate-200">2025-2026/&#123;username&#125;-code</code>). Because Colab does not offer a standard terminal on free accounts, we provide a dedicated orchestration notebook (<code className="text-xs bg-slate-100 px-1 py-0.5 rounded font-mono border border-slate-200">4c16-git-workflow.ipynb</code>) that lets you clone, pull, commit, and push your code over SSH directly from within the Colab kernel.
+              Your coursework repositories are hosted on our self-hosted <strong>Forgejo</strong> Git server at <a href={labSystemContent.platformUrl} target="_blank" rel="noopener noreferrer" className="text-tcd-blue font-medium hover:underline">4c16.dev</a>. Each student is provisioned a private repository (<code className="text-xs bg-slate-100 px-1 py-0.5 rounded font-mono border border-slate-200">&lt;username&gt;-code</code>, cloned as <code className="text-xs bg-slate-100 px-1 py-0.5 rounded font-mono border border-slate-200">code</code>) alongside a read-only released materials repository (<code className="text-xs bg-slate-100 px-1 py-0.5 rounded font-mono border border-slate-200">labs-source-dist</code>), with all official lab work stored under <code className="text-xs bg-slate-100 px-1 py-0.5 rounded font-mono border border-slate-200">dist/lab-XX/</code>. Because free Colab accounts do not offer a standard terminal, your <a href={labSystemContent.platformUrl} target="_blank" rel="noopener noreferrer" className="text-tcd-blue font-medium hover:underline">4c16.dev</a> dashboard links to two dedicated Colab notebooks: a one-time setup notebook (<code className="text-xs bg-slate-100 px-1 py-0.5 rounded font-mono border border-slate-200">4c16-init</code>) and a daily workflow notebook (<code className="text-xs bg-slate-100 px-1 py-0.5 rounded font-mono border border-slate-200">4c16-git-workflow</code>) that handle Drive mounting, lab checkout, commits, pushes, and grading submissions over SSH.
             </p>
           </div>
         </div>
@@ -120,29 +120,32 @@ export default function LabSystemTab() {
         </h2>
 
         <p className="text-[15px] sm:text-base leading-7 mb-3.5">
-          Assessment in 4C16 is automated, transparent, and continuous. Whenever you push code to your assessment branch, the platform evaluates your work in real time:
+          Assessment in 4C16 is automated, transparent, and continuous. In each session, you run two Colab notebooks side by side: your daily workflow notebook (<code className="text-xs bg-slate-100 px-1 py-0.5 rounded font-mono border border-slate-200">4c16-git-workflow</code>) and the current lab notebook from Google Drive.
         </p>
 
         <ol className="list-decimal list-outside pl-5 space-y-3 text-[15px] sm:text-base leading-7 mb-5 text-gray-700">
           <li>
-            <strong>Push Your Code:</strong> When you complete a lab task or want to check your progress, commit your files and push to your repository's designated assessment branch using the workflow notebook.
+            <strong>Prepare Your Lab Session:</strong> Always open your daily workflow notebook first, enter the lab ID, and run the setup cell. This mounts Google Drive, syncs your local repository with <code className="text-xs bg-slate-100 px-1 py-0.5 rounded font-mono border border-slate-200">origin/main</code>, and prepares <code className="text-xs bg-slate-100 px-1 py-0.5 rounded font-mono border border-slate-200">MyDrive/4c16-labs/code/dist/lab-XX/</code>. Then open the lab notebook in Google Drive and work through the exercises.
           </li>
           <li>
-            <strong>Instant Webhook Dispatch:</strong> As soon as Forgejo registers your push, it immediately triggers an HTTP webhook notifying our backend service. Your submission is placed in an atomic queue for processing.
+            <strong>Commit & Push Regularly:</strong> When you complete a section or want to back up your work, run Step 4 of the workflow notebook to stage, commit (with a message identifying the lab, e.g. <code className="text-xs bg-slate-100 px-1 py-0.5 rounded font-mono border border-slate-200">lab 1: update exercise solutions</code>), and push to <code className="text-xs bg-slate-100 px-1 py-0.5 rounded font-mono border border-slate-200">origin/main</code>. Uncommitted local edits are overwritten on the next session setup, so commit and push frequently.
           </li>
           <li>
-            <strong>Sandboxed Docker Testing:</strong> A dedicated grading daemon claims your submission, clones your commit over a secure internal link, and spins up an isolated Docker container. Inside this container, it executes the official test suite (<code className="text-xs bg-slate-100 px-1 py-0.5 rounded font-mono border border-slate-200">assess-lab</code> and <code className="text-xs bg-slate-100 px-1 py-0.5 rounded font-mono border border-slate-200">tcd_test.py</code>):
+            <strong>Submit for Official Grading:</strong> Run Step 5 of the workflow notebook (which runs <code className="text-xs bg-slate-100 px-1 py-0.5 rounded font-mono border border-slate-200">git submit-lab &lt;lab_id&gt;</code>) to tag your submission and notify Forgejo. Forgejo dispatches a signed webhook to our backend, which validates the request in a durable inbox and queues a grading job in PostgreSQL.
+          </li>
+          <li>
+            <strong>Automated Assessment Execution:</strong> A dedicated background grading worker claims your job, clones your submitted commit alongside the immutable official assessment suite for that lab, and runs <code className="text-xs bg-slate-100 px-1 py-0.5 rounded font-mono border border-slate-200">assess-lab</code>:
             <ul className="list-disc list-outside pl-5 mt-1.5 space-y-1 text-xs sm:text-sm text-gray-600">
               <li>Verifies syntax and layer architecture implementations.</li>
               <li>Checks tensor shapes and dimensions across forward passes.</li>
-              <li>Loads your trained model weights and measures performance against an unseen hold-out validation/test set.</li>
+              <li>Loads your trained model weights and measures performance against unseen validation/test sets.</li>
             </ul>
           </li>
           <li>
-            <strong>Dashboard Feedback & Scores:</strong> Within 10 seconds of pushing, you can refresh your dashboard at <a href={labSystemContent.platformUrl} target="_blank" rel="noopener noreferrer" className="text-tcd-blue font-medium hover:underline">4c16.dev</a> to view your granular test breakdown, unit test pass/fail indicators, and full execution logs.
+            <strong>Live Notebook & Dashboard Feedback:</strong> Test results stream directly into your workflow notebook and are archived as Git notes. You can also check your authoritative <strong>Labs Report</strong>, per-exercise pass/fail counts, and submission logs at <a href={labSystemContent.platformUrl} target="_blank" rel="noopener noreferrer" className="text-tcd-blue font-medium hover:underline">4c16.dev</a>.
           </li>
           <li>
-            <strong>Iterate Freely Before the Deadline:</strong> There is no penalty for multiple submissions. You are encouraged to inspect test failures, debug your code, retrain with improved hyperparameters, and push again as many times as you like before the deadline.
+            <strong>Iterate Freely Before the Deadline:</strong> There is no penalty for multiple submissions. You are encouraged to inspect test failures, debug your code, retrain with improved hyperparameters, commit and push, and resubmit as many times as you like before the deadline.
           </li>
         </ol>
       </section>
@@ -177,28 +180,35 @@ export default function LabSystemTab() {
           <div className="flex items-start">
             <CheckCircle2 size={16} className="mr-2 text-emerald-600 flex-shrink-0 mt-0.5" />
             <div>
-              <strong className="text-gray-900">1. Log in to 4c16.dev:</strong> Access <a href={labSystemContent.platformUrl} target="_blank" rel="noopener noreferrer" className="text-tcd-blue font-medium hover:underline">4c16.dev</a> using your Trinity College Dublin Single Sign-On credentials to activate your account.
+              <strong className="text-gray-900">1. Add Colaboratory to Google Drive:</strong> In your Trinity Google Drive settings, open <em>Manage apps &rarr; Connect more apps</em> and install <strong>Colaboratory</strong>.
             </div>
           </div>
 
           <div className="flex items-start">
             <CheckCircle2 size={16} className="mr-2 text-emerald-600 flex-shrink-0 mt-0.5" />
             <div>
-              <strong className="text-gray-900">2. Follow the Handbook:</strong> Read the <a href={getAssetUrl(labSystemContent.handbookUrl)} target="_blank" rel="noopener noreferrer" className="text-tcd-blue font-medium hover:underline">Lab System Handbook (PDF)</a> for the exact instructions on generating and adding your SSH key for Git authentication.
+              <strong className="text-gray-900">2. Log in to 4c16.dev:</strong> Visit <a href={labSystemContent.platformUrl} target="_blank" rel="noopener noreferrer" className="text-tcd-blue font-medium hover:underline">4c16.dev</a>, sign in with your TCD email and initial password, change your password, and authorize <code className="text-xs bg-white px-1 py-0.5 rounded border border-slate-200 font-mono">4c16-portal</code>.
             </div>
           </div>
 
           <div className="flex items-start">
             <CheckCircle2 size={16} className="mr-2 text-emerald-600 flex-shrink-0 mt-0.5" />
             <div>
-              <strong className="text-gray-900">3. Open the Starter Notebook:</strong> Navigate to the <Link to="/labs" className="text-tcd-blue font-medium hover:underline">Labs Page</Link> to launch the current lab notebook in Google Colab and mount your Google Drive.
+              <strong className="text-gray-900">3. Run the One-Time Initial Setup Notebook:</strong> On your <a href={labSystemContent.platformUrl} target="_blank" rel="noopener noreferrer" className="text-tcd-blue font-medium hover:underline">4c16.dev</a> dashboard, open <strong>Initial setup &rarr; Instructions</strong>, copy your personalised configuration block (containing your pre-provisioned SSH key), save a copy of the init Colab notebook to your Google Drive, paste the block into Step 0, and run each cell in sequence.
             </div>
           </div>
 
           <div className="flex items-start">
             <CheckCircle2 size={16} className="mr-2 text-emerald-600 flex-shrink-0 mt-0.5" />
             <div>
-              <strong className="text-gray-900">4. Test Your Push:</strong> Use the provided <code className="text-xs bg-white px-1 py-0.5 rounded border border-slate-200 font-mono">4c16-git-workflow.ipynb</code> notebook to make an initial commit and push to verify that your autograding dashboard shows a successful test run.
+              <strong className="text-gray-900">4. Use the Daily Workflow Notebook:</strong> Save a copy of the <strong>Daily Workflow</strong> Colab notebook from your dashboard to your Google Drive. Open it first at the start of every lab session to prepare <code className="text-xs bg-white px-1 py-0.5 rounded border border-slate-200 font-mono">dist/lab-XX/</code>, commit and push your changes, and run Step 5 to submit for automated grading.
+            </div>
+          </div>
+
+          <div className="flex items-start">
+            <CheckCircle2 size={16} className="mr-2 text-emerald-600 flex-shrink-0 mt-0.5" />
+            <div>
+              <strong className="text-gray-900">5. Read the Handbook:</strong> See the <a href={getAssetUrl(labSystemContent.handbookUrl)} target="_blank" rel="noopener noreferrer" className="text-tcd-blue font-medium hover:underline">2026/2027 Lab System Handbook (PDF)</a> (also in <a href="https://github.com/frcs/4C16-2627" target="_blank" rel="noopener noreferrer" className="text-tcd-blue font-medium hover:underline">github.com/frcs/4C16-2627</a>) for step-by-step screenshots, Git basics, and FAQs.
             </div>
           </div>
         </div>

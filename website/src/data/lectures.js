@@ -12,7 +12,7 @@ export const lectures = [
     resources: [
       { type: 'slides', url: '/handouts/handout-01-linear-regression.pdf' },
       { type: 'tutorial', text: 'Linear Algebra', url: '/handouts/tutorial-00-linear-algebra.pdf', solution: '/handouts/tutorial-00-linear-algebra-solutions.pdf' },
-      { type: 'tutorial', text: 'Least Squares', url: '/handouts/tutorial-01-linear-regression.pdf', solution: '/handouts/tutorial-01-linear-regression-solutions.pdf' }
+      { type: 'tutorial', text: 'Least Squares', url: '/handouts/tutorial-01-linear-regression.pdf' }
     ]
   },
   { 
@@ -55,7 +55,10 @@ export const lectures = [
     id: '08', 
     title: 'Recurrent Neural Networks', 
     description: 'Sequential data processing, vanishing gradients, LSTMs, and GRUs.',
-    resources: [{ type: 'slides', url: '/handouts/handout-08-recurrent-neural-networks.pdf' }] 
+    resources: [
+      { type: 'slides', url: '/handouts/handout-08-recurrent-neural-networks.pdf' },
+      { type: 'resource', text: 'Word Embeddings (non-examinable)', url: '/handouts/word-embeddings.pdf' }
+    ] 
   },
   { 
     id: '09', 
@@ -74,5 +77,11 @@ export const lectures = [
     title: 'Large Language Models', 
     description: 'Large Language Models, tokenization, pre-training, and fine-tuning.',
     resources: [{ type: 'slides', url: '/handouts/handout-11-large-language-models.pdf' }] 
+  },
+  { 
+    id: '12', 
+    title: 'Physical Limits of AI', 
+    description: 'Compute, energy, memory, and physical constraints of modern AI systems.',
+    resources: [{ type: 'slides', url: '/handouts/handout-12-physical-limits.pdf' }] 
   },
 ];

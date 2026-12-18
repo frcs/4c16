@@ -30,7 +30,7 @@ export const homeContent = {
 export const labsContent = {
   labEnvironment: {
     title: "Lab Environment",
-    description: "We have designed a unique environment specifically for this course so that students can learn best industry practices. Our web platform can transparently connect students to a Google Colab cluster via web based terminal/editor/Jupyter sessions.",
+    description: "We have designed a custom lab workflow specifically for this course so students can learn industry practices without local GPU setup. Students run PyTorch notebooks on Google Colab backed by Trinity Google Drive, and sync and submit their code via Git to our self-hosted platform at 4c16.dev.",
     highlight: "Labs use the PyTorch framework and are automatically assessed using Git to give immediate feedback."
   },
   projects: {
@@ -46,7 +46,7 @@ export const labsContent = {
 
 export const labSystemContent = {
   title: "Lab Infrastructure & Autograding Platform",
-  subtitle: "Architecture, Evolution (2017–Present), and Pedagogical Design",
+  subtitle: "Architecture, Evolution (2017 - Present), and Pedagogical Design",
   platformUrl: "https://4c16.dev/",
   handbookUrl: "handouts/4c16-lab-system-handbook.pdf",
   overview: "When EEU44C16 / EE5C16 (Deep Learning and its Applications) was introduced in 2017 as Ireland's first undergraduate deep learning module, standard university computing setups could not support large-scale deep learning coursework. To bridge the GPU hardware divide and eliminate multi-week grading delays for cohorts of 150+ students, we engineered a custom autograding cloud platform. Today, 4c16.dev operates as a containerized stack delivering automated validation within seconds while reserving lab contact hours for continuous oral vivas.",
@@ -62,7 +62,7 @@ export const labSystemContent = {
     { label: "Cohort Size", value: "150+", detail: "Senior undergraduate and postgraduate students annually" },
     { label: "Assessment Latency", value: "< 10s", detail: "Automated unit tests and validation feedback on git push" },
     { label: "Operational Life", value: "Since 2017", detail: "Continuous development across three system generations" },
-    { label: "Hosting Footprint", value: "5 Containers", detail: "Self-hosted Docker Compose stack on a single virtual host" },
+    { label: "Hosting Footprint", value: "6 Services", detail: "Self-hosted Docker Compose stack on a single virtual host" },
   ],
   designGoals: [
     {
@@ -88,7 +88,7 @@ export const labSystemContent = {
   ],
   architecture: {
     title: "Current System Architecture (Generation 3, 2026 - Present)",
-    summary: "The current platform is a lightweight, self-hosted containerised micro-platform operating at 4c16.dev as 5 Docker containers via docker compose on a single host. No Kubernetes or external message brokers are required.",
+    summary: "The current platform is a lightweight, self-hosted containerised micro-platform operating at 4c16.dev as 6 Docker Compose services on a single host. No Kubernetes or external message brokers are required.",
     philosophy: "Every component must justify its operational existence and be maintainable by a single operator with minimal friction.",
     workflowSteps: [
       {
@@ -111,15 +111,15 @@ export const labSystemContent = {
       },
       {
         step: "4",
-        title: "Atomic Job Dispatch",
-        desc: "Forgejo webhooks notify FastAPI, which inserts pending grading jobs into PostgreSQL 16.",
-        tech: "PostgreSQL 16 Queue"
+        title: "Durable Inbox & Job Queue",
+        desc: "Forgejo signed webhooks notify FastAPI, which records events in a PostgreSQL 18 webhook inbox; an inbox worker validates tags and enqueues grading jobs.",
+        tech: "PostgreSQL 18 Inbox & Queue"
       },
       {
         step: "5",
-        title: "Dockerized Autograding",
-        desc: "An async worker daemon claims jobs via SELECT FOR UPDATE SKIP LOCKED, executes test suites in Docker, and updates the student dashboard.",
-        tech: "Docker Worker (<10s)"
+        title: "Async Native Grading",
+        desc: "A background worker claims jobs via SELECT FOR UPDATE SKIP LOCKED, runs assess-lab natively with immutable assessment refs, and publishes results.",
+        tech: "Grading Worker (<10s)"
       }
     ],
     components: [
@@ -142,16 +142,16 @@ export const labSystemContent = {
         tech: ["Python 3.13", "Jinja2 Templates", "Course Admin & Releases"]
       },
       {
-        name: "PostgreSQL 16 Database & Atomic Queue",
+        name: "PostgreSQL 18 Database, Inbox & Queue",
         role: "Data persistence & job broker",
-        description: "Serves as the primary relational store (users, enrollments, assessments) and as an atomic job queue. The worker claims pending jobs using SELECT FOR UPDATE SKIP LOCKED, guaranteeing reliable, single-consumer processing without needing external brokers like Redis or RabbitMQ.",
-        tech: ["PostgreSQL 16", "SELECT FOR UPDATE SKIP LOCKED", "Zero external broker dependencies"]
+        description: "Serves as the primary relational store (users, enrollments, assessments, immutable rule snapshots), durable webhook inbox, and atomic grading queue. Workers claim pending jobs using SELECT FOR UPDATE SKIP LOCKED without needing Redis or RabbitMQ.",
+        tech: ["PostgreSQL 18", "SELECT FOR UPDATE SKIP LOCKED", "Zero external broker dependencies"]
       },
       {
-        name: "Async Containerized Grading Worker",
-        role: "Sandboxed test execution",
-        description: "A background daemon that polls the database queue every 2 seconds. When a job is claimed, it clones the repository via an internal link and runs assess-lab test suites in an isolated Docker container, testing PyTorch models against unseen hold-out sets and writing scores back directly.",
-        tech: ["Docker Sandbox", "PyTorch Hold-Out Eval", "< 10s Feedback"]
+        name: "Async Native Grading Worker",
+        role: "Bounded test execution & delivery",
+        description: "A background daemon that polls the database queue, clones the student repository alongside the exact deployed assessment ref, runs assess-lab --run-native with process and timeout bounds, and publishes results to the portal and Forgejo Git notes.",
+        tech: ["Bounded Native Worker", "Immutable Assessment Refs", "< 10s Feedback"]
       }
     ]
   },
@@ -179,8 +179,8 @@ export const labSystemContent = {
       period: "2026 - Present",
       title: "Containerized Stack on 4c16.dev",
       architects: "Architected by Dr. Vibhoothi (Major Platform Upgrade)",
-      stack: "Forgejo Git, FastAPI, PostgreSQL 16 Job Queue, Caddy (Auto-TLS), Sandboxed Docker Grading Workers",
-      summary: "A major overhaul led by Dr. Vibhoothi to replace complex CLI maintenance operations with automated web administration and prepare the infrastructure to scale for an upcoming expansion to a 3rd-year module in 2027/28. Running on 4c16.dev as 5 Docker containers on a single host with automated dashboards, asynchronous queues, and sub-10s evaluations.",
+      stack: "Forgejo Git, FastAPI, PostgreSQL 18 Inbox & Queue, Caddy, Inbox & Grading Workers",
+      summary: "A major overhaul led by Dr. Vibhoothi to replace complex CLI maintenance operations with automated web administration and prepare the infrastructure to scale for an upcoming expansion to a 3rd-year module in 2027/28. Running on 4c16.dev as 6 Docker Compose services on a single host with automated dashboards, durable webhook inbox, asynchronous grading queues, and sub-10s evaluations.",
       lessons: "Drastically simplified day-to-day operations for course instructors, eliminated manual CLI friction, and ensured reliable scaling across multiple cohorts and modules."
     }
   ],

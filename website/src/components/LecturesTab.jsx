@@ -112,9 +112,12 @@ export default function LecturesTab() {
           ))}
         </ul>
       </div>
-      <div className="text-center text-sm text-gray-500 pt-4">
+      <div className="text-center text-sm text-gray-500 pt-4 space-y-1">
         <p>
-          Previous year slides can be found <a href="https://github.com/frcs/4C16-2425" className="text-tcd-blue hover:underline">here</a>.
+          Current 2026/27 handouts repository: <a href="https://github.com/frcs/4C16-2627" target="_blank" rel="noreferrer" className="text-tcd-blue hover:underline">github.com/frcs/4C16-2627</a>.
+        </p>
+        <p>
+          Previous year slides can be found <a href="https://github.com/frcs/4C16-2526" target="_blank" rel="noreferrer" className="text-tcd-blue hover:underline">here</a>.
         </p>
       </div>
     </div>

@@ -130,7 +130,7 @@ export default function HistoryTab() {
               Containerized Stack on 4c16.dev
             </div>
             <p className="text-xs sm:text-sm text-gray-600 mt-0.5">
-              <a href="https://forgejo.org/" target="_blank" rel="noopener noreferrer" className="hover:underline text-tcd-blue">Forgejo</a> Git • <a href="https://fastapi.tiangolo.com/" target="_blank" rel="noopener noreferrer" className="hover:underline text-tcd-blue">FastAPI</a> • <a href="https://www.postgresql.org/" target="_blank" rel="noopener noreferrer" className="hover:underline text-tcd-blue">PostgreSQL 16</a> Queue • <a href="https://caddyserver.com/" target="_blank" rel="noopener noreferrer" className="hover:underline text-tcd-blue">Caddy</a> • <a href="https://www.docker.com/" target="_blank" rel="noopener noreferrer" className="hover:underline text-tcd-blue">Docker</a> Autograding Sandboxes
+              <a href="https://forgejo.org/" target="_blank" rel="noopener noreferrer" className="hover:underline text-tcd-blue">Forgejo</a> Git • <a href="https://fastapi.tiangolo.com/" target="_blank" rel="noopener noreferrer" className="hover:underline text-tcd-blue">FastAPI</a> • <a href="https://www.postgresql.org/" target="_blank" rel="noopener noreferrer" className="hover:underline text-tcd-blue">PostgreSQL 18</a> Inbox & Queue • <a href="https://caddyserver.com/" target="_blank" rel="noopener noreferrer" className="hover:underline text-tcd-blue">Caddy</a> • <a href="https://www.docker.com/" target="_blank" rel="noopener noreferrer" className="hover:underline text-tcd-blue">Docker</a> Grading Workers
             </p>
           </div>
         </div>
@@ -165,56 +165,59 @@ export default function HistoryTab() {
           Generation 3 (2026-Present): Platform Overhaul & Asynchronous Architecture on 4c16.dev
         </h3>
         <p className="text-[15px] sm:text-base leading-7 mb-3.5">
-          To eliminate push contention and prepare for upcoming growth—with deep learning expanding into a new third-year undergraduate module in 2027/28—Vibhoothi architected a complete overhaul of the platform in 2026.
+          To eliminate push contention and prepare for upcoming growth, with deep learning expanding into a new third-year undergraduate module in 2027/28, Vibhoothi architected a complete overhaul of the platform in 2026.
         </p>
         <p className="text-[15px] sm:text-base leading-7 mb-3.5">
-          The fundamental breakthrough was moving to a fully <strong>asynchronous, event-driven model</strong>. Pushing code is now instantaneous: Forgejo receives the push and returns control immediately without blocking. It dispatches a webhook to FastAPI, which queues an evaluation task in PostgreSQL. Sandboxed Docker workers claim jobs and grade submissions in the background, writing results back to the database so students see live updates on their web dashboard in under ten seconds.
+          The fundamental breakthrough was moving to a fully <strong>asynchronous, event-driven model</strong>. Pushing code and submitting labs via <code className="text-xs bg-slate-100 text-slate-700 px-1 py-0.5 rounded font-mono border border-slate-200">git submit-lab</code> is instantaneous: Forgejo receives the push and returns control immediately without blocking. It dispatches a signed webhook to FastAPI, which records the event in a durable PostgreSQL webhook inbox. An inbox worker validates the submission and enqueues an evaluation job, and dedicated grading workers execute the test suite in the background, writing immutable results back to the database and publishing feedback to Forgejo so students see live updates in their notebook and web dashboard in under ten seconds.
         </p>
         <p className="text-[15px] sm:text-base leading-7 mb-3.5">
-          The entire stack runs as 5 <a href="https://www.docker.com/" target="_blank" rel="noopener noreferrer" className="text-tcd-blue font-medium hover:underline">Docker</a> containers on a single virtual host, replacing fragile command-line maintenance with an intuitive web administration interface:
+          The entire stack runs as 6 <a href="https://www.docker.com/" target="_blank" rel="noopener noreferrer" className="text-tcd-blue font-medium hover:underline">Docker</a> Compose services on a single virtual host, replacing fragile command-line maintenance with an intuitive web administration interface:
         </p>
 
         {/* Refined Light-Theme Architecture Diagram */}
         <pre className="bg-slate-50 border border-slate-200 text-slate-700 p-3.5 sm:p-4 rounded-lg font-mono text-[11px] sm:text-xs overflow-x-auto my-5 leading-relaxed shadow-xs">
 {`         Student Workspace (Colab GPU + Trinity Google Drive)
               |                                  |
-              | Git push over SSH (direct)       | Web Browser (HTTPS)
+              | Git SSH (port 2222, direct)      | Web Browser (HTTPS)
               v                                  v
    [ Forgejo Git Server ]                [ Caddy Web Proxy ]
-   * Student repositories                        |
-   * Trinity Single Sign-On                      v
-   * Webhook on push -------------->   [ FastAPI Web Portal ]
-                                       * Student dashboards & scores
-                                       * Course admin & submissions
-                                                 |
-                                                 | Enqueues job & serves data
-                                                 v
-                                      [ PostgreSQL Database ]
-                                      * Course data & results
-                                      * Background job queue
-                                                 ^
-                                                 | Claims job & writes scores
-                                                 v
-                                       [ Native Grading Worker ]
-                                       * Sandboxed test execution
-                                       * PyTorch validation (<10s)`}
+   * Student & release repos                     | (/git -> Forgejo,
+   * OAuth2 identity provider                    |  /*   -> FastAPI)
+   * Signed webhook on push ------->   [ FastAPI Web Portal ]
+              ^                        * Student dashboards & reports
+              |                        * Course & release admin
+              |                                  |
+              |                                  | Durable webhook inbox
+              |                                  v
+              |                       [ PostgreSQL 18 DB ]
+              |                       * Portal data & snapshots
+              |                       * Webhook inbox & job queue
+              |                         ^              |
+              |                         |              v
+              |                         |      [ Inbox Worker ]
+              |                         |      * Validates tags & enqueues
+              |                         |              |
+              |   Git notes feedback    | results      v
+              +-------------------------+--- [ Grading Worker ]
+                                             * Clones student & assess refs
+                                             * Bounded native test run (<10s)`}
         </pre>
 
         <div className="space-y-3.5 text-[15px] sm:text-base leading-7 mt-4">
           <p>
-            At the edge, <a href="https://caddyserver.com/" target="_blank" rel="noopener noreferrer" className="text-tcd-blue font-semibold hover:underline">Caddy</a> acts as the web reverse proxy, routing browser traffic to the student portal and internal endpoints with automatic TLS termination. Direct Git SSH connections route straight to Forgejo.
+            At the edge, <a href="https://caddyserver.com/" target="_blank" rel="noopener noreferrer" className="text-tcd-blue font-semibold hover:underline">Caddy</a> acts as the web reverse proxy, routing <code className="text-xs bg-slate-100 text-slate-700 px-1 py-0.5 rounded font-mono border border-slate-200">/git/*</code> to Forgejo and portal traffic to FastAPI (behind host TLS termination). Direct Git SSH connections route straight to Forgejo on port 2222.
           </p>
           <p>
-            For version control and identity, we use <a href="https://forgejo.org/" target="_blank" rel="noopener noreferrer" className="text-tcd-blue font-semibold hover:underline">Forgejo</a> (a lightweight, self-hosted Git server). It hosts each student's private repository, manages Single Sign-On, and automatically dispatches push webhooks to the backend whenever new commits arrive.
+            For version control and identity, we use <a href="https://forgejo.org/" target="_blank" rel="noopener noreferrer" className="text-tcd-blue font-semibold hover:underline">Forgejo</a> (a lightweight, self-hosted Git server). It hosts each student's private repository (<code className="text-xs bg-slate-100 text-slate-700 px-1 py-0.5 rounded font-mono border border-slate-200">&lt;username&gt;-code</code>) and the module's released lab repositories, acts as the OAuth2 identity provider for portal login, and dispatches signed push webhooks whenever new submissions arrive.
           </p>
           <p>
-            The web portal is built with <a href="https://fastapi.tiangolo.com/" target="_blank" rel="noopener noreferrer" className="text-tcd-blue font-semibold hover:underline">FastAPI</a> in Python with server-rendered templates. It provides student progress dashboards, submission histories, and test breakdowns, alongside streamlined administrative interfaces for instructors to monitor cohort progress, manage modules, and coordinate releases.
+            The web portal is built with <a href="https://fastapi.tiangolo.com/" target="_blank" rel="noopener noreferrer" className="text-tcd-blue font-semibold hover:underline">FastAPI</a> in Python with server-rendered Jinja2 templates (no frontend build pipeline required). It provides student progress reports, submission histories, and personalised Colab setup instructions, alongside administrative interfaces for roster management, upstream source synchronisation, staged lab releases, and exports.
           </p>
           <p>
-            Rather than adding separate queuing infrastructure like Redis or RabbitMQ, we use <a href="https://www.postgresql.org/" target="_blank" rel="noopener noreferrer" className="text-tcd-blue font-semibold hover:underline">PostgreSQL</a> for both persistent application data and the asynchronous job queue. When a student pushes code, FastAPI enqueues an evaluation job directly into the database.
+            Rather than adding separate queuing infrastructure like Redis or RabbitMQ, we use <a href="https://www.postgresql.org/" target="_blank" rel="noopener noreferrer" className="text-tcd-blue font-semibold hover:underline">PostgreSQL 18</a> for persistent application data, the durable webhook inbox, and the asynchronous grading queue. An <strong>inbox worker</strong> processes incoming webhook events, validates annotated assessment tags, supersedes obsolete pending jobs, and creates grading requests.
           </p>
           <p>
-            A dedicated <a href="https://www.docker.com/" target="_blank" rel="noopener noreferrer" className="text-tcd-blue font-semibold hover:underline">Docker</a> <strong>grading worker</strong> continuously polls PostgreSQL. When a job arrives, it claims the submission, clones the student commit alongside the exact immutable production lab source, and runs the official test suite (<code className="text-xs bg-slate-100 text-slate-700 px-1 py-0.5 rounded font-mono border border-slate-200">assess-lab</code> and <code className="text-xs bg-slate-100 text-slate-700 px-1 py-0.5 rounded font-mono border border-slate-200">tcd_test.py</code>). The worker validates layer shapes, verifies model architectures, and benchmarks trained <a href="https://pytorch.org/" target="_blank" rel="noopener noreferrer" className="text-tcd-blue font-semibold hover:underline">PyTorch</a> models against unseen validation sets. Results and immutable score snapshots are saved back to the database, surfacing on the student dashboard in under ten seconds.
+            A dedicated <a href="https://www.docker.com/" target="_blank" rel="noopener noreferrer" className="text-tcd-blue font-semibold hover:underline">Docker</a> <strong>grading worker</strong> continuously polls PostgreSQL using row-level locking (<code className="text-xs bg-slate-100 text-slate-700 px-1 py-0.5 rounded font-mono border border-slate-200">SKIP LOCKED</code>). When a job arrives, it clones the student commit alongside the exact immutable deployed assessment ref, and runs the official test suite (<code className="text-xs bg-slate-100 text-slate-700 px-1 py-0.5 rounded font-mono border border-slate-200">assess-lab --run-native</code>) with process, timeout, and output bounds. The worker validates layer shapes, verifies model architectures, and evaluates trained <a href="https://pytorch.org/" target="_blank" rel="noopener noreferrer" className="text-tcd-blue font-semibold hover:underline">PyTorch</a> models against unseen validation sets. Immutable score snapshots are saved back to the database and delivered as Git notes, surfacing in the student's notebook and dashboard in under ten seconds.
           </p>
         </div>
       </section>
@@ -245,7 +248,7 @@ export default function HistoryTab() {
         </h2>
 
         <p className="text-[15px] sm:text-base leading-7 mb-3.5">
-          Many university labs rely on dedicated full-time technicians to maintain commercial platforms. 4C16 was designed and maintained in-house by our own academic and research staff, running as 5 <a href="https://www.docker.com/" target="_blank" rel="noopener noreferrer" className="text-tcd-blue font-medium hover:underline">Docker</a> containers on a single virtual host with no commercial licensing costs.
+          Many university labs rely on dedicated full-time technicians to maintain commercial platforms. 4C16 was designed and maintained in-house by our own academic and research staff, running as 6 <a href="https://www.docker.com/" target="_blank" rel="noopener noreferrer" className="text-tcd-blue font-medium hover:underline">Docker</a> Compose services on a single virtual host with no commercial licensing costs.
         </p>
 
         <p className="text-[15px] sm:text-base leading-7 mb-5">
