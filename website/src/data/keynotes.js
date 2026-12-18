@@ -2,7 +2,7 @@ export const keynotes = [
   {
     speaker: 'Prof Rajeev Jain',
     affiliation: 'Qualcomm',
-    title: 'Research Problems of Machine Learning in Application to Chip Design.',
+    title: 'Research Problems of Machine Learning in Application to Chip Design',
     date: 'Nov 25th 2024',
     description: 'Senior Director of Technology at Qualcomm.',
   },
@@ -51,7 +51,7 @@ export const keynotes = [
     video: 'https://youtu.be/kzVvrM7feJQ',
   },
   {
-    speaker: 'George Toderici',
+    speaker: 'Dr. George Toderici',
     affiliation: 'Google Research',
     title: 'Recent Advances in Neural Net Architectures',
     date: 'Nov 28th 2018',

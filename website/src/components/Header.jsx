@@ -7,7 +7,7 @@ export default function Header({ activeTab }) {
     { name: 'home', path: '/' },
     { name: 'lectures', path: '/lectures' },
     { name: 'labs', path: '/labs' },
-    { name: 'lab system', path: '/LabSystem' },
+    { name: 'lab system', path: '/lab-system' },
     { name: 'keynotes', path: '/keynotes' },
   ];
 

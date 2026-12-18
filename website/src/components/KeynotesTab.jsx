@@ -1,81 +1,79 @@
 import React from 'react';
-import { User, Calendar, Play, FileText } from 'lucide-react';
+import { Play, FileText } from 'lucide-react';
 import { keynotes } from '../data/keynotes';
 import { getAssetUrl } from '../utils/url';
-import keynotesImg from '../assets/keynotes.webp';
 
 export default function KeynotesTab() {
   return (
-    <div className="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="relative h-48 md:h-72 rounded-2xl overflow-hidden shadow-lg border border-gray-100">
-        <img
-          src={keynotesImg}
-          alt="Industry Keynotes Session"
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-6 md:p-10">
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-2">Industry Keynotes</h2>
-          <p className="text-blue-100 md:text-lg">Guest lectures from leading industry experts.</p>
-        </div>
-      </div>
-
-      <div className="text-gray-700 leading-relaxed">
-        <p>
-          Selection of guest lectures from previous academic years. These sessions offer historical insights into the practical application of deep learning in industry.
+    <div className="max-w-5xl mx-auto space-y-8">
+      <header className="border-b border-gray-200 pb-4">
+        <h1 className="text-2xl sm:text-3xl font-bold text-tcd-blue tracking-tight">
+          Industry Keynotes
+        </h1>
+        <p className="mt-1.5 text-sm sm:text-base text-gray-600">
+          Guest lectures from industry and academic speakers across previous years.
         </p>
-    </div>
+      </header>
 
-      <div className="grid gap-6 md:grid-cols-2">
-        {keynotes.map((talk, index) => (
-          <div key={index} className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow group">
-            <div className="flex justify-between items-start mb-4">
-              <div className="flex items-center space-x-3">
-                <div className="bg-blue-50 p-2.5 rounded-full text-tcd-blue group-hover:bg-tcd-blue group-hover:text-white transition-colors">
-                  <User size={20} />
+      <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+        <ul className="divide-y divide-gray-200">
+          {keynotes.map((talk, index) => (
+            <li key={index} className="px-4 py-4 sm:px-6 hover:bg-slate-50/60 transition-colors">
+              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                    <h2 className="text-base font-semibold text-gray-900">
+                      {talk.title}
+                    </h2>
+                    {talk.date && (
+                      <span className="text-xs font-mono text-gray-400">
+                        {talk.date}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-sm text-gray-700">
+                    <span className="font-medium">{talk.speaker}</span>
+                    {talk.affiliation && (
+                      <span className="text-gray-500"> · {talk.affiliation}</span>
+                    )}
+                  </p>
+                  {talk.description && (
+                    <p className="text-xs sm:text-sm text-gray-500 leading-relaxed">
+                      {talk.description}
+                    </p>
+                  )}
                 </div>
-                <div>
-                  <h4 className="font-bold text-gray-900">{talk.speaker}</h4>
-                  <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">{talk.affiliation}</span>
-                </div>
+
+                {(talk.video || talk.slides) && (
+                  <div className="flex flex-wrap gap-2 flex-shrink-0 sm:pt-0.5">
+                    {talk.video && (
+                      <a
+                        href={talk.video}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center px-2.5 py-1 rounded text-xs font-medium bg-red-50 text-red-700 hover:bg-red-100 transition-colors border border-red-100"
+                      >
+                        <Play size={12} className="mr-1.5 fill-current" />
+                        Video
+                      </a>
+                    )}
+                    {talk.slides && (
+                      <a
+                        href={getAssetUrl(talk.slides)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center px-2.5 py-1 rounded text-xs font-medium bg-blue-50 text-tcd-blue hover:bg-blue-100 transition-colors border border-blue-100"
+                      >
+                        <FileText size={12} className="mr-1.5" />
+                        Slides
+                      </a>
+                    )}
+                  </div>
+                )}
               </div>
-              {talk.date && (
-                <div className="flex items-center text-xs text-gray-500 bg-gray-100 px-2.5 py-1 rounded-full whitespace-nowrap">
-                  <Calendar size={12} className="mr-1.5" />
-                  {talk.date}
-                </div>
-              )}
-            </div>
-            
-            <h5 className="text-lg font-bold text-tcd-blue mb-2">{talk.title}</h5>
-            
-            {talk.description && (
-              <p className="text-sm text-gray-600 mb-4 leading-relaxed">
-                {talk.description}
-              </p>
-            )}
-
-            <div className="flex flex-wrap gap-2 mt-4 pt-4 border-t border-gray-50">
-              {talk.video && (
-                <a href={talk.video} target="_blank" rel="noreferrer" className="inline-flex items-center text-sm font-medium text-white bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded-md transition-colors shadow-sm">
-                  <Play size={16} className="mr-2 fill-current" />
-                  Watch Video
-                </a>
-              )}
-              {talk.slides && (
-                <a href={getAssetUrl(talk.slides)} target="_blank" rel="noreferrer" className="inline-flex items-center text-sm font-medium text-gray-700 hover:text-gray-900 bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-md transition-colors">
-                  <FileText size={16} className="mr-2" />
-                  Slides
-                </a>
-              )}
-              {!talk.video && !talk.slides && (
-                <span className="text-xs text-gray-400 italic flex items-center">
-                  <span className="w-1.5 h-1.5 bg-gray-300 rounded-full mr-2"></span>
-                  No recording available
-                </span>
-              )}
-            </div>
-          </div>
-        ))}
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );
