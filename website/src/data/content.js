@@ -12,11 +12,11 @@ export const homeContent = {
     title: "Teaching Team",
     people: [
       {
-        name: "Asst. Prof. François Pitié",
+        name: "Assoc. Prof. François Pitié",
         role: "Module Coordinator & Course Creator",
         description: "Lectures and course notes.",
         image: "./assets/FrancoisPitie.jpg",
-        link: "https://www.tcd.ie/research/profiles/?profile=pitief"
+        link: "https://sigmedia.tv/team/francois-pitie/"
       },
       {
         name: "Asst. Prof. Nils Peters",
@@ -198,7 +198,7 @@ export const labSystemContent = {
       role: "Module Coordinator & Course Creator",
       affiliation: "Associate Professor, Dept. of Electronic & Electrical Engineering, Trinity College Dublin",
       bio: "Initiated 4C16 in 2017 as Ireland's first undergraduate deep learning module; established the curriculum, pedagogical vision, and the oral viva examination model.",
-      link: "https://www.tcd.ie/research/profiles/?profile=pitief"
+      link: "https://sigmedia.tv/team/francois-pitie/"
     },
     {
       name: "Dr. Vibhoothi",
